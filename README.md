@@ -99,7 +99,7 @@ hpy registry login --export
 
 Store what it prints as a repository secret named `HPY_CREDENTIAL` (**Settings > Secrets and variables > Actions**). It's a session of its own: signing out locally doesn't break CI, and you can revoke it from the HappyView dashboard.
 
-On each merge to a release branch, the workflow checks the template, works out the next version, stamps it into `template.toml`, packs `template/` as `<id>-<version>.tar.gz`, attaches that to a GitHub release, and publishes it to the registry.
+The release job is skipped in `happyproto/template-starter` itself, so the starter never publishes; it runs only in repos made from it. On each merge to a release branch, the workflow checks the template, works out the next version, stamps it into `template.toml`, packs `template/` as `<id>-<version>.tar.gz`, attaches that to a GitHub release, and publishes it to the registry.
 
 ## Install
 

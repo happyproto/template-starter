@@ -24,6 +24,7 @@ jobs:
 
   release:
     needs: check
+    if: github.repository != 'happyproto/template-starter'
     runs-on: ubuntu-latest
     permissions:
       contents: write
