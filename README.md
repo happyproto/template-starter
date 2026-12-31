@@ -99,24 +99,30 @@ hpy registry login --export
 
 Store what it prints as a repository secret named `HPY_CREDENTIAL` (**Settings > Secrets and variables > Actions**). It's a session of its own: signing out locally doesn't break CI, and you can revoke it from the HappyView dashboard.
 
-The release job is skipped in `happyproto/template-starter` itself, so the starter never publishes; it runs only in repos made from it. On each merge to a release branch, the workflow checks the template, works out the next version, stamps it into `template.toml`, packs `template/` as `<id>-<version>.tar.gz`, attaches that to a GitHub release, and publishes it to the registry.
+The release job is skipped in `happyproto/template-starter` itself, so the starter never publishes; it runs only in repos made from it. On each merge to a release branch, the workflow checks the template, works out the next version, stamps it into `template.toml`, packs `template/` as `<id>-<version>.tar.gz`, attaches that to a GitHub release, and publishes it to the registry (see [Not yet available](#not-yet-available)).
 
 ## Install
 
-From the registry, into a local project:
-
-```sh
-hpy happyview template add <your-handle>/<template-id>
-```
-
-Or on a running instance, from its dashboard under **Integrations > Templates**.
-
-Any HappyView project can also install a release package directly:
+Any HappyView project can install a release package from its GitHub release:
 
 ```sh
 happyview template add . https://github.com/<you>/<repo>/releases/download/v1.0.0/<template-id>-1.0.0.tar.gz
 ```
 
+Add `--sha256 <hex>` to pin the exact package. `happyview template upgrade` and `happyview template remove` take it from there.
+
+### Coming soon
+
+- Installing from the registry with `hpy happyview template add <your-handle>/<template-id>`.
+- Installing on a running instance from its dashboard, under **Integrations > Templates**.
+
 ## License
 
 MIT. Replace the copyright line in `LICENSE` with your own.
+
+## Not yet available
+
+Registry publishing for templates isn't released yet. Until it is, the release workflow cuts the GitHub release with its package as described above, then skips the registry step with a warning. It's wired to the planned command, so it starts publishing once `hpy` supports it, with these assumptions:
+
+- `hpy registry template publish <archive> --version <version> --track <channel>` publishes the packed tar.gz, the same file the GitHub release carries.
+- The registry entry for your template (its listing and display details) is created by that command, with no manual step.
