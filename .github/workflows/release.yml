@@ -41,6 +41,15 @@ jobs:
 
       - run: npm ci
 
+      - name: Check the registry credential is set
+        env:
+          HPY_CREDENTIAL: ${{ secrets.HPY_CREDENTIAL }}
+        run: |
+          if [ -z "$HPY_CREDENTIAL" ]; then
+            echo "::error::add an HPY_CREDENTIAL repository secret before releasing; see the README"
+            exit 1
+          fi
+
       - name: Cut a release
         id: release
         env:
