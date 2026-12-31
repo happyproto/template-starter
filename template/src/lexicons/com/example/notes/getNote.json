@@ -1,0 +1,28 @@
+{
+  "lexicon": 1,
+  "id": "com.example.notes.getNote",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "One note, by its at-uri.",
+      "parameters": {
+        "type": "params",
+        "required": ["uri"],
+        "properties": {
+          "uri": { "type": "string", "format": "at-uri" }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["note"],
+          "properties": {
+            "note": { "type": "ref", "ref": "com.example.notes.defs#noteView" }
+          }
+        }
+      },
+      "errors": [{ "name": "NotFound" }]
+    }
+  }
+}

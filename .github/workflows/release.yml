@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches: [main, beta, alpha]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch HappyView and the plugins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/fetch-tools.sh
+      - name: Check, pack, add, and remove the template
+        run: scripts/check.sh
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Cut a release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release
+
+      - name: Pick the registry track
+        id: track
+        if: steps.release.outputs.new-release-published == 'true'
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            main) echo "track=latest" >> "$GITHUB_OUTPUT" ;;
+            beta | alpha) echo "track=$BRANCH" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::no registry track for branch $BRANCH"; exit 1 ;;
+          esac
+
+      - uses: happyproto/actions/setup-hpy@v1
+        if: steps.release.outputs.new-release-published == 'true'
+        with:
+          channel: beta
+          credential: ${{ secrets.HPY_CREDENTIAL }}
+
+      - name: Publish to the registry
+        if: steps.release.outputs.new-release-published == 'true'
+        env:
+          HPY_CREDENTIAL: ${{ secrets.HPY_CREDENTIAL }}
+          HPY_NO_UPDATE_CHECK: "1"
+          VERSION: ${{ steps.release.outputs.new-release-version }}
+          TRACK: ${{ steps.track.outputs.track }}
+        run: scripts/publish.sh
