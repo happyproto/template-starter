@@ -124,5 +124,5 @@ MIT. Replace the copyright line in `LICENSE` with your own.
 
 Registry publishing for templates isn't released yet. Until it is, the release workflow cuts the GitHub release with its package as described above, then skips the registry step with a warning. It's wired to the planned command, so it starts publishing once `hpy` supports it, with these assumptions:
 
-- `hpy registry template publish <archive> --version <version> --track <channel>` publishes the packed tar.gz, the same file the GitHub release carries.
-- The registry entry for your template (its listing and display details) is created by that command, with no manual step.
+- `hpy registry template publish -C template --version <version> --track <channel>` packs and publishes the `template/` directory, and refuses a version that differs from `template.toml`'s.
+- That command creates and updates your template's registry listing from its own metadata, with no manual step.
